@@ -1,0 +1,1839 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario: Validación de Conocimientos</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg-body: #F4F6F8;
+            --bg-card: #FFFFFF;
+            --text-main: #202124;
+            --text-secondary: #5F6368;
+            --bg-option: #F1F3F4;
+            --bg-option-hover: #E8EAED;
+            --color-primary: #0B57D0;
+            --color-correct: #1E8E3E;
+            --bg-correct: #E6F4EA;
+            --color-incorrect: #D93025;
+            --bg-incorrect: #FCE8E6;
+            --border-color: #DADCE0;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-body);
+            color: var(--text-main);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .app-container {
+            width: 100%;
+            max-width: 900px;
+        }
+
+        .card {
+            background-color: var(--bg-card);
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+            position: relative;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+
+        /* Botón Regresar Animado */
+        .btn-back-anim {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            background: none;
+            border: none;
+            color: var(--text-secondary);
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            padding: 5px 0;
+            margin-bottom: 10px;
+        }
+
+        .btn-back-anim svg {
+            transition: transform 0.3s ease;
+        }
+
+        .btn-back-anim:hover {
+            color: var(--color-primary);
+        }
+
+        .btn-back-anim:hover svg {
+            transform: translateX(-5px);
+        }
+
+        /* Pantallas y Encabezados */
+        .modules-header {
+            text-align: center;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .modules-header h1 {
+            font-size: 1.5rem;
+            margin-bottom: 10px;
+        }
+
+        .btn-history-top {
+            position: absolute;
+            right: 0;
+            top: 0;
+            background: var(--color-primary);
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 500;
+        }
+
+        .modules-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+        }
+
+        .module-btn {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 24px;
+            text-align: left;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .module-btn:hover {
+            border-color: var(--color-primary);
+            transform: translateY(-2px);
+            box-shadow: 0 4px 8px rgba(11, 87, 208, 0.1);
+        }
+
+        .module-btn h3 {
+            color: var(--color-primary);
+            font-size: 1.1rem;
+        }
+
+        .module-btn p {
+            color: var(--text-secondary);
+            font-size: 0.9rem;
+        }
+
+        /* Pantalla Quiz */
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 15px;
+            margin-bottom: 20px;
+        }
+
+        .quiz-title {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        .icon-btn {
+            background: var(--bg-option);
+            border: none;
+            cursor: pointer;
+            color: var(--text-secondary);
+            border-radius: 50%;
+            width: 32px;
+            height: 32px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+
+        .icon-btn:hover {
+            background: var(--border-color);
+            color: var(--text-main);
+        }
+
+        .progress-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+
+        .progress-segments {
+            display: flex;
+            flex-grow: 1;
+            gap: 4px;
+        }
+
+        .segment {
+            height: 6px;
+            flex-grow: 1;
+            background-color: var(--bg-option);
+            border-radius: 3px;
+            transition: background-color 0.3s;
+        }
+
+        .segment.active {
+            background-color: var(--color-primary);
+        }
+
+        .progress-text {
+            font-size: 0.85rem;
+            color: var(--text-secondary);
+            font-weight: 500;
+            white-space: nowrap;
+        }
+
+        .question-container {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .question-number {
+            font-size: 1.2rem;
+            font-weight: 500;
+        }
+
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 500;
+            line-height: 1.5;
+        }
+
+        .options-container {
+            display: flex;
+            flex-direction: column;
+            gap: 12px;
+            margin-left: 35px;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .option {
+            background-color: var(--bg-option);
+            border: 2px solid transparent;
+            border-radius: 12px;
+            padding: 16px 20px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1rem;
+        }
+
+        .option:hover:not(.disabled) {
+            background-color: var(--bg-option-hover);
+        }
+
+        .option.disabled {
+            cursor: default;
+        }
+
+        .option-letter {
+            color: var(--text-secondary);
+            font-weight: 500;
+            width: 20px;
+        }
+
+        .option.correct-answer {
+            background-color: var(--bg-correct);
+            border-color: var(--color-correct);
+        }
+
+        .option.wrong-answer {
+            background-color: var(--bg-incorrect);
+            border-color: var(--color-incorrect);
+        }
+
+        .rationale {
+            margin-top: 25px;
+            margin-left: 35px;
+            padding: 20px;
+            background-color: #F8F9FA;
+            border-left: 4px solid var(--color-primary);
+            border-radius: 0 8px 8px 0;
+            font-size: 0.95rem;
+            line-height: 1.5;
+            color: var(--text-secondary);
+            display: none;
+            animation: slideDown 0.4s ease;
+        }
+
+        .rationale strong {
+            color: var(--text-main);
+            display: block;
+            margin-bottom: 5px;
+        }
+
+        .quiz-footer {
+            margin-top: 40px;
+            display: flex;
+            justify-content: space-between;
+        }
+
+        .btn-nav {
+            background-color: var(--color-primary);
+            color: white;
+            border: none;
+            border-radius: 24px;
+            padding: 12px 28px;
+            font-size: 0.95rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+
+        .btn-nav:hover:not(:disabled) {
+            background-color: #0842A0;
+        }
+
+        .btn-nav:disabled {
+            background-color: #E0E0E0;
+            color: #9E9E9E;
+            cursor: not-allowed;
+        }
+
+        /* Pantalla Resultados e Historial */
+        .results-screen {
+            text-align: center;
+            padding: 40px 20px;
+        }
+
+        .results-emoji {
+            font-size: 5rem;
+            margin-bottom: 10px;
+        }
+
+        .anim-happy {
+            animation: bounce 1s infinite alternate;
+        }
+
+        .anim-sad {
+            animation: shake 0.5s infinite;
+        }
+
+        .results-score {
+            font-size: 1.5rem;
+            font-weight: bold;
+            margin-bottom: 30px;
+        }
+
+        .btn-home {
+            background-color: var(--bg-option);
+            color: var(--text-main);
+            border: none;
+            border-radius: 24px;
+            padding: 12px 24px;
+            font-size: 1rem;
+            font-weight: 500;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .btn-home:hover {
+            background-color: var(--border-color);
+        }
+
+        .history-item {
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            text-align: left;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            font-weight: bold;
+            margin-bottom: 10px;
+            color: var(--color-primary);
+        }
+
+        .mistake-log {
+            background: var(--bg-incorrect);
+            padding: 10px;
+            border-radius: 6px;
+            margin-top: 8px;
+            font-size: 0.9rem;
+        }
+
+        .mistake-log span {
+            font-weight: 600;
+            color: var(--color-incorrect);
+        }
+
+        .mistake-log .corr {
+            color: var(--color-correct);
+        }
+
+        /* ANIMACIONES */
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+            }
+
+            to {
+                opacity: 1;
+            }
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes bounce {
+            from {
+                transform: translateY(0);
+            }
+
+            to {
+                transform: translateY(-20px);
+            }
+        }
+
+        @keyframes shake {
+            0% {
+                transform: translateX(0);
+            }
+
+            25% {
+                transform: translateX(-5px);
+            }
+
+            50% {
+                transform: translateX(5px);
+            }
+
+            75% {
+                transform: translateX(-5px);
+            }
+
+            100% {
+                transform: translateX(0);
+            }
+        }
+
+        /* ----- DISEÑO ADAPTABLE A CELULARES (MOBILE FIRST) ----- */
+        @media (max-width: 600px) {
+            body {
+                padding: 10px;
+            }
+
+            .card {
+                padding: 20px;
+            }
+
+            .modules-header h1 {
+                font-size: 1.3rem;
+            }
+
+            .btn-history-top {
+                position: relative;
+                width: 100%;
+                margin-bottom: 20px;
+            }
+
+            .question-text {
+                font-size: 1.1rem;
+            }
+
+            .options-container {
+                margin-left: 0;
+            }
+
+            .rationale {
+                margin-left: 0;
+                border-radius: 8px;
+                border-left: none;
+                border-top: 4px solid var(--color-primary);
+            }
+
+            .quiz-footer {
+                flex-direction: row;
+                gap: 10px;
+            }
+
+            .btn-nav {
+                padding: 12px 20px;
+                flex: 1;
+                text-align: center;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="app-container">
+
+        <div id="view-modules" class="card">
+            <div class="modules-header">
+                <button class="btn-history-top" onclick="showHistory()">Ver Historial 📊</button>
+                <h1>Cuestionario: Validación de conocimientos</h1>
+                <p style="color: var(--text-secondary);">Desarrollo de Software</p>
+            </div>
+            <div class="modules-grid">
+                <button class="module-btn" onclick="showParts(1)">
+                    <h3>Módulo 1</h3>
+                    <p>Período 1 - Unidad Básica</p>
+                </button>
+                <button class="module-btn" onclick="showParts(2)">
+                    <h3>Módulo 2</h3>
+                    <p>Período 2 - Unidad Profesional</p>
+                </button>
+                <button class="module-btn" onclick="showParts(3)">
+                    <h3>Módulo 3</h3>
+                    <p>Período 3 - Unidad Profesional</p>
+                </button>
+                <button class="module-btn" onclick="showParts(4)">
+                    <h3>Módulo 4</h3>
+                    <p>Período 4 - Unidad Profesional</p>
+                </button>
+            </div>
+        </div>
+
+        <div id="view-submodules" class="card hidden">
+            <div style="display: flex; justify-content: flex-start;">
+                <button class="btn-back-anim" onclick="goHome()">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="19" y1="12" x2="5" y2="12"></line>
+                        <polyline points="12 19 5 12 12 5"></polyline>
+                    </svg>
+                    Regresar
+                </button>
+            </div>
+            <div class="modules-header" style="margin-top: 10px;">
+                <h1 id="submodules-title">Módulo</h1>
+                <p style="color: var(--text-secondary);">Selecciona la parte que deseas practicar</p>
+            </div>
+            <div class="modules-grid" id="submodules-grid">
+            </div>
+        </div>
+
+        <div id="view-history" class="card hidden">
+            <div class="quiz-header">
+                <div class="quiz-title"><span>📊 Historial de Intentos y Errores</span></div>
+                <button class="icon-btn" onclick="goHome()">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div id="history-container" style="max-height: 60vh; overflow-y: auto; padding-right: 10px;"></div>
+            <div style="text-align: center; margin-top: 20px;">
+                <button class="btn-home" onclick="clearHistory()">Borrar Historial</button>
+            </div>
+        </div>
+
+        <div id="view-quiz" class="card hidden">
+            <div class="quiz-header">
+                <div class="quiz-title"><span id="module-title-display">Módulo</span></div>
+                <button class="icon-btn" onclick="goBackToSubmodules()" title="Cerrar y volver a las partes">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                    </svg>
+                </button>
+            </div>
+            <div class="progress-section">
+                <div class="progress-segments" id="progress-bar"></div>
+                <div class="progress-text" id="progress-text">1/x</div>
+            </div>
+            <div id="quiz-content">
+                <div class="question-container">
+                    <div class="question-number" id="q-number">1.</div>
+                    <div class="question-text" id="q-text">Cargando...</div>
+                </div>
+                <div class="options-container" id="options-container"></div>
+                <div class="rationale" id="rationale-container">
+                    <strong>Justificación:</strong> <span id="rationale-text"></span>
+                </div>
+            </div>
+            <div class="quiz-footer">
+                <button class="btn-nav" id="btn-prev" onclick="prevQuestion()">Anterior</button>
+                <button class="btn-nav" id="btn-next" onclick="nextQuestion()">Siguiente</button>
+            </div>
+        </div>
+
+        <div id="view-results" class="card hidden">
+            <div class="results-screen">
+                <div id="result-emoji" class="results-emoji"></div>
+                <h2 id="result-message">¡Completado!</h2>
+                <div class="results-score" id="result-score-text">
+                    <span id="final-correct">0</span> / <span id="final-total">0</span>
+                </div>
+                <button class="btn-nav" style="margin-bottom: 15px;" onclick="showHistory()">Revisar mis
+                    errores</button><br>
+                <button class="btn-home" onclick="goBackToSubmodules()">Volver a las partes</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        // ==========================================
+        // PEGA TUS PREGUNTAS EN ESTA SECCIÓN
+        // ==========================================
+        const quizData = {
+            1: {
+                title: "Cuestionario: Validación de conocimientos | Desarrollo de Software (Módulo 1)",
+                questions: [
+                    {
+                        q: "¿Qué es un algoritmo?",
+                        options: [
+                            "Una secuencia ordenada de pasos para resolver un problema",
+                            "Un lenguaje de programación de alto nivel",
+                            "Un tipo de base de datos relacional",
+                            "Un componente de hardware"
+                        ],
+                        correctIndex: 0,
+                        rationale: "Un algoritmo es un conjunto de instrucciones lógicas y paso a paso, diseñado para realizar una tarea o resolver un problema específico."
+                    },
+                    {
+                        q: "¿Cuál representa una variable en programación?",
+                        options: [
+                            "Un valor fijo que no cambia durante la ejecución",
+                            "Una instrucción que detiene el programa",
+                            "Un espacio en memoria que almacena un valor que puede cambiar",
+                            "Una función predefinida del lenguaje"
+                        ],
+                        correctIndex: 2,
+                        rationale: "Una variable es un contenedor en la memoria cuyo contenido o valor puede ser modificado a lo largo de la ejecución del programa."
+                    },
+                    {
+                        q: "¿Qué estructura permite repetir un bloque de código determinadas veces?",
+                        options: [
+                            "if – else",
+                            "switch – case",
+                            "función",
+                            "Bucle / ciclo (for, while)"
+                        ],
+                        correctIndex: 3,
+                        rationale: "Los bucles están diseñados específicamente para iterar o ejecutar repetidamente un bloque de código mientras se cumpla una condición."
+                    },
+                    {
+                        q: "¿Qué significa 'depurar' un programa?",
+                        options: [
+                            "Compilarlo para que sea más rápido",
+                            "Identificar y corregir errores en el código",
+                            "Eliminarlo del sistema operativo",
+                            "Documentarlo con comentarios"
+                        ],
+                        correctIndex: 1,
+                        rationale: "Depurar (o hacer debugging) es el proceso de rastrear, identificar y solucionar defectos lógicos o de sintaxis (bugs) en el software."
+                    },
+                    {
+                        q: "¿Cuál es un ejemplo de tipo de dato primitivo?",
+                        options: [
+                            "Entero (int)",
+                            "Lista",
+                            "Objeto",
+                            "Diccionario"
+                        ],
+                        correctIndex: 0,
+                        rationale: "Los enteros (int), caracteres y booleanos son tipos de datos básicos y atómicos provistos nativamente por los lenguajes de programación."
+                    },
+                    {
+                        q: "¿Qué es la arquitectura de software?",
+                        options: [
+                            "El diseño visual de una aplicación móvil",
+                            "La estructura fundamental que define los componentes y sus relaciones en un sistema",
+                            "El proceso de instalar servidores físicos",
+                            "Un lenguaje de marcado para páginas web"
+                        ],
+                        correctIndex: 1,
+                        rationale: "Dicta cómo se divide el sistema en alto nivel, los componentes clave y cómo se comunican entre sí para cumplir los requisitos."
+                    },
+                    {
+                        q: "¿Cuál es la función de un servidor en arquitectura cliente-servidor?",
+                        options: [
+                            "Mostrar la interfaz al usuario",
+                            "Almacenar únicamente imágenes y videos",
+                            "Gestionar el teclado y el ratón",
+                            "Proveer recursos o servicios a los clientes que lo solicitan"
+                        ],
+                        correctIndex: 3,
+                        rationale: "El servidor centraliza datos y lógica, esperando peticiones de los clientes para procesarlas y devolver una respuesta."
+                    },
+                    {
+                        q: "¿Qué significa la sigla API?",
+                        options: [
+                            "Aplicación de Procesamiento Inteligente",
+                            "Archivo de Proyecto Integrado",
+                            "Interfaz de Programación de Aplicaciones",
+                            "Acceso a Programas Internos"
+                        ],
+                        correctIndex: 2,
+                        rationale: "API (Application Programming Interface) define un conjunto de reglas que permite que distintas piezas de software se comuniquen entre sí."
+                    },
+                    {
+                        q: "¿Qué patrón divide la app en capas de presentación, lógica y datos?",
+                        options: [
+                            "Arquitectura en capas (N-tier)",
+                            "Microservicios",
+                            "Arquitectura orientada a eventos",
+                            "Modelo hexagonal"
+                        ],
+                        correctIndex: 0,
+                        rationale: "Este es el patrón clásico que organiza el código en niveles jerárquicos y separados funcionalmente, a menudo en 3 capas principales."
+                    },
+                    {
+                        q: "¿Qué ventaja ofrece la arquitectura de microservicios frente a la monolítica?",
+                        options: [
+                            "Menor uso de red",
+                            "Un solo equipo de desarrollo para todo el sistema",
+                            "Mayor facilidad para escalar y desplegar servicios de forma independiente",
+                            "Sin necesidad de base de datos"
+                        ],
+                        correctIndex: 2,
+                        rationale: "Al estar desacoplados, si una función específica requiere más recursos o una actualización, se puede modificar sin afectar el resto del sistema."
+                    },
+                    {
+                        q: "¿Cuál es el objetivo principal de la gestión de proyectos?",
+                        options: [
+                            "Escribir el código fuente del software",
+                            "Planificar, ejecutar y controlar para cumplir objetivos en tiempo, costo y calidad",
+                            "Diseñar la interfaz de usuario",
+                            "Instalar el sistema operativo en los servidores"
+                        ],
+                        correctIndex: 1,
+                        rationale: "La gestión busca coordinar los recursos y esfuerzos para entregar el proyecto balanceando estas tres restricciones clave (la triple restricción)."
+                    },
+                    {
+                        q: "¿Qué es un cronograma de proyecto?",
+                        options: [
+                            "Un listado del presupuesto total",
+                            "El contrato firmado entre cliente y proveedor",
+                            "Un documento de requisitos técnicos",
+                            "Un diagrama que muestra las tareas y sus fechas de inicio y fin"
+                        ],
+                        correctIndex: 3,
+                        rationale: "Herramientas como el diagrama de Gantt plasman visualmente la línea de tiempo y la secuencia de actividades del proyecto."
+                    },
+                    {
+                        q: "¿Qué metodología ágil trabaja con sprints de corta duración?",
+                        options: [
+                            "Scrum",
+                            "Cascada (Waterfall)",
+                            "PMBOK",
+                            "ITIL"
+                        ],
+                        correctIndex: 0,
+                        rationale: "Scrum es un marco de trabajo ágil que divide el desarrollo en ciclos cortos y fijos llamados Sprints, usualmente de 2 a 4 semanas."
+                    },
+                    {
+                        q: "¿Qué rol tiene el 'Product Owner' en un proyecto ágil?",
+                        options: [
+                            "Escribir el código del producto",
+                            "Realizar pruebas de software",
+                            "Representar los intereses del cliente y gestionar el backlog del producto",
+                            "Administrar la base de datos"
+                        ],
+                        correctIndex: 2,
+                        rationale: "El Dueño del Producto es la voz del cliente, encargado de maximizar el valor del trabajo definiendo y priorizando los requisitos de la lista."
+                    },
+                    {
+                        q: "¿Qué es la gestión de riesgos en un proyecto?",
+                        options: [
+                            "La contratación de personal",
+                            "Identificar, analizar y planificar respuestas ante posibles problemas",
+                            "El proceso de facturación al cliente",
+                            "La revisión final de la documentación"
+                        ],
+                        correctIndex: 1,
+                        rationale: "Consiste en un proceso proactivo para anticiparse a eventos inciertos que podrían impactar negativamente los objetivos y crear planes para mitigarlos."
+                    },
+                    {
+                        q: "¿Qué es la comunicación asertiva?",
+                        options: [
+                            "Expresar ideas de forma agresiva para imponer criterios",
+                            "Evitar cualquier tipo de conflicto sin dar opiniones",
+                            "Comunicarse únicamente de forma escrita",
+                            "Comunicar ideas con claridad, respeto y seguridad, considerando a los demás"
+                        ],
+                        correctIndex: 3,
+                        rationale: "La asertividad es el punto de equilibrio ideal: defender tus puntos de vista de manera firme pero empatizando con el receptor."
+                    },
+                    {
+                        q: "¿Cuál NO forma parte de un informe técnico formal?",
+                        options: [
+                            "Lista de canciones",
+                            "Introducción",
+                            "Conclusiones",
+                            "Bibliografía"
+                        ],
+                        correctIndex: 0,
+                        rationale: "Un informe técnico es un documento académico o corporativo estricto; cualquier elemento de entretenimiento (como listas de canciones) está fuera de lugar."
+                    },
+                    {
+                        q: "¿Qué caracteriza a un texto expositivo?",
+                        options: [
+                            "Narra una historia con personajes ficticios",
+                            "Expresa emociones personales del autor",
+                            "Presenta información de manera objetiva y ordenada",
+                            "Convence al lector de adoptar una postura"
+                        ],
+                        correctIndex: 2,
+                        rationale: "El propósito principal de un texto expositivo es informar y explicar un tema al lector de forma clara y sin opiniones personales."
+                    },
+                    {
+                        q: "¿Qué es la coherencia en la redacción?",
+                        options: [
+                            "Usar palabras técnicas en todas las oraciones",
+                            "La lógica interna que hace que las ideas estén relacionadas y tengan sentido",
+                            "Escribir párrafos muy cortos de una sola oración",
+                            "Usar siempre el mismo tiempo verbal"
+                        ],
+                        correctIndex: 1,
+                        rationale: "La coherencia asegura que haya un hilo conductor claro, organizando la información para que el texto se perciba como una unidad de significado."
+                    },
+                    {
+                        q: "¿Cuál es el propósito de un correo electrónico formal?",
+                        options: [
+                            "Compartir memes y contenido informal",
+                            "Sustituir completamente las reuniones presenciales",
+                            "Solo se usa para enviar archivos adjuntos",
+                            "Transmitir información de manera clara, respetuosa y profesional"
+                        ],
+                        correctIndex: 3,
+                        rationale: "Los correos formales son la espina dorsal de la comunicación corporativa y oficial, y deben dejar constancia clara y educada de los acuerdos o datos."
+                    },
+                    {
+                        q: "¿Qué estudia el PLN?",
+                        options: [
+                            "La interacción entre computadoras y el lenguaje humano (texto y habla)",
+                            "El diseño de redes de telecomunicaciones",
+                            "La administración de bases de datos relacionales",
+                            "El desarrollo de videojuegos con IA"
+                        ],
+                        correctIndex: 0,
+                        rationale: "El Procesamiento de Lenguaje Natural (PLN) es una rama de la IA enfocada en lograr que las máquinas entiendan y generen el lenguaje que usan los humanos."
+                    },
+                    {
+                        q: "¿Cuál es una tarea común del PLN?",
+                        options: [
+                            "Diseño de circuitos electrónicos",
+                            "Creación de imágenes digitales",
+                            "Análisis de sentimientos en textos",
+                            "Programación de controladores de hardware"
+                        ],
+                        correctIndex: 2,
+                        rationale: "El análisis de sentimientos utiliza PLN para determinar si el tono de un texto tiene connotaciones positivas, negativas o neutrales."
+                    },
+                    {
+                        q: "¿Qué es un chatbot?",
+                        options: [
+                            "Un virus informático que ataca servidores web",
+                            "Un tipo de base de datos no relacional",
+                            "Un sistema operativo móvil",
+                            "Un programa que simula conversaciones con humanos usando texto o voz"
+                        ],
+                        correctIndex: 3,
+                        rationale: "Los chatbots utilizan algoritmos y PLN para interpretar entradas de los usuarios y responder de manera que emule una conversación humana."
+                    },
+                    {
+                        q: "¿Qué significa 'tokenización' en el PLN?",
+                        options: [
+                            "Cifrar un texto para protegerlo",
+                            "Dividir un texto en unidades más pequeñas como palabras o frases",
+                            "Traducir automáticamente a otro idioma",
+                            "Comprimir archivos de texto"
+                        ],
+                        correctIndex: 1,
+                        rationale: "Es un paso de preprocesamiento básico donde una cadena de texto se rompe en piezas más pequeñas llamadas 'tokens' para que la máquina pueda procesarlas."
+                    },
+                    {
+                        q: "¿Para qué se usan modelos de lenguaje como GPT?",
+                        options: [
+                            "Para generar, resumir o traducir texto de manera automática",
+                            "Para controlar robots industriales",
+                            "Para diseñar páginas web con HTML",
+                            "Para gestionar bases de datos SQL"
+                        ],
+                        correctIndex: 0,
+                        rationale: "Son modelos de IA predictivos muy avanzados entrenados con enormes cantidades de datos para entender y producir texto con alta coherencia."
+                    },
+                    {
+                        q: "¿Qué estudia la microeconomía?",
+                        options: [
+                            "El comportamiento económico de países enteros",
+                            "La política monetaria de los bancos centrales",
+                            "Las decisiones de consumidores y empresas en los mercados",
+                            "El comercio internacional entre naciones"
+                        ],
+                        correctIndex: 2,
+                        rationale: "A diferencia de la macroeconomía (que estudia países), la microeconomía se enfoca en agentes individuales y cómo interactúan en mercados específicos."
+                    },
+                    {
+                        q: "¿Cuál define mejor la inflación?",
+                        options: [
+                            "La reducción del desempleo en un país",
+                            "El aumento sostenido del nivel general de precios en la economía",
+                            "El crecimiento del producto interno bruto",
+                            "La disminución de la deuda pública"
+                        ],
+                        correctIndex: 1,
+                        rationale: "La inflación significa que el dinero pierde poder adquisitivo con el tiempo, por lo que con la misma cantidad se pueden comprar menos bienes."
+                    },
+                    {
+                        q: "¿Qué es el PIB?",
+                        options: [
+                            "El valor total de bienes y servicios producidos en un país en un período determinado",
+                            "El ingreso promedio de cada ciudadano",
+                            "La cantidad de dinero en circulación",
+                            "El total de exportaciones de un país"
+                        ],
+                        correctIndex: 0,
+                        rationale: "El Producto Interno Bruto (PIB) es el principal indicador macroeconómico que mide la producción y salud económica de una nación."
+                    },
+                    {
+                        q: "¿Cómo influye la tecnología en la sociedad según la brecha digital?",
+                        options: [
+                            "La tecnología no tiene impacto en la desigualdad",
+                            "Solo afecta a las empresas privadas",
+                            "Se refiere únicamente a diferencias de velocidad de internet",
+                            "La falta de acceso a la tecnología puede generar desigualdades entre grupos sociales"
+                        ],
+                        correctIndex: 3,
+                        rationale: "Quienes no tienen acceso a herramientas digitales e internet quedan rezagados en oportunidades de educación, empleo y servicios."
+                    },
+                    {
+                        q: "¿Qué es la economía digital?",
+                        options: [
+                            "Solo el comercio de equipos electrónicos",
+                            "El intercambio de criptomonedas exclusivamente",
+                            "La actividad económica basada en tecnologías digitales como internet y plataformas en línea",
+                            "La economía de los países con más computadoras"
+                        ],
+                        correctIndex: 2,
+                        rationale: "Abarca todo modelo de negocio, transacción comercial o servicio que opera o se facilita a través de infraestructuras digitales."
+                    }
+                ]
+            },
+            2: {
+                title: "Módulo 2: Período 2 - Unidad Profesional",
+                questions: [
+                    { q: "¿Qué es la visión por computadora?", options: ["La capacidad de ejecutar varios programas al mismo tiempo", "Un campo de la IA que permite a las máquinas interpretar imágenes y videos", "El proceso de diseñar interfaces gráficas", "La transmisión de video en tiempo real por internet"], correctIndex: 1, rationale: "Es un campo de la IA que entrena a las computadoras para extraer información visual, identificar patrones y comprender el contenido de imágenes y videos." },
+                    { q: "¿Cuál es una aplicación práctica de la visión por computadora?", options: ["Gestión de correos electrónicos", "Administración de bases de datos", "Diseño de páginas web", "Reconocimiento facial en sistemas de seguridad"], correctIndex: 3, rationale: "El reconocimiento facial analiza los rasgos biométricos del rostro a partir de una imagen y los compara con una base de datos, siendo un uso clásico de la visión artificial." },
+                    { q: "¿Qué es el reconocimiento de objetos en visión por computadora?", options: ["Convertir texto a voz", "Comprimir imágenes para reducir su tamaño", "Identificar y localizar objetos específicos dentro de una imagen o video", "Mejorar la resolución de pantallas"], correctIndex: 2, rationale: "Va más allá de clasificar la imagen entera; detecta dónde están los elementos específicos (como un auto o una persona) y dibuja cuadros delimitadores alrededor de ellos." },
+                    { q: "¿Qué tipo de red neuronal se usa frecuentemente en visión por computadora?", options: ["Redes neuronales convolucionales (CNN)", "Redes neuronales recurrentes (RNN)", "Árboles de decisión", "Regresión lineal"], correctIndex: 0, rationale: "Las CNN (Convolutional Neural Networks) están diseñadas específicamente para procesar datos con topología de cuadrícula, como los píxeles de una imagen." },
+                    { q: "¿Qué es el preprocesamiento de imágenes?", options: ["Imprimir imágenes en alta resolución", "Técnicas para mejorar o normalizar imágenes antes de procesarlas con un modelo", "Tomar fotografías con cámaras de alta definición", "Almacenar imágenes en la nube"], correctIndex: 1, rationale: "Incluye redimensionar, cambiar a escala de grises o ajustar el contraste para asegurar que el modelo de IA reciba datos uniformes y fáciles de analizar." },
+                    { q: "¿Cuál es la diferencia principal entre un proyecto de software y uno tradicional?", options: ["Los proyectos de software no tienen presupuesto", "No requieren planificación", "Solo ellos tienen equipos de trabajo", "Son altamente intangibles y sujetos a cambios frecuentes en los requisitos"], correctIndex: 3, rationale: "El software no es físico, lo que hace más difícil medir su progreso, y las necesidades del usuario suelen evolucionar a medida que ven el producto tomar forma." },
+                    { q: "¿Qué es el 'backlog' en un proyecto ágil?", options: ["Una lista priorizada de funcionalidades o tareas pendientes de desarrollar", "Un registro de errores del sistema", "El historial de versiones del software", "El contrato con el cliente"], correctIndex: 0, rationale: "Es el inventario de todo el trabajo que debe hacerse en el producto, ordenado por el Product Owner según el valor que aporta al negocio." },
+                    { q: "¿Qué indicador mide el avance real del trabajo completado en un proyecto ágil?", options: ["Diagrama de Gantt", "Velocidad del equipo (velocity)", "Diagrama de flujo de datos", "Número de empleados del equipo"], correctIndex: 1, rationale: "La velocidad es la cantidad de trabajo (medido en puntos de historia u horas) que el equipo logra completar consistentemente durante un Sprint." },
+                    { q: "¿Qué significa 'Continuous Delivery' en desarrollo de software?", options: ["Entregar el producto solo al final del proyecto", "Realizar reuniones diarias con el cliente", "Automatizar el proceso para que el software esté siempre listo para ser desplegado", "Enviar actualizaciones por correo electrónico"], correctIndex: 2, rationale: "Es una práctica DevOps donde los cambios en el código se construyen, prueban y preparan automáticamente para un lanzamiento a producción en cualquier momento." },
+                    { q: "¿Qué es la deuda técnica?", options: ["El dinero que se debe al proveedor de la nube", "El número de bugs registrados en el sistema", "El tiempo extra trabajado por el equipo", "El costo futuro generado por tomar atajos o malas prácticas durante el desarrollo"], correctIndex: 3, rationale: "Escribir código rápido pero desordenado hoy ahorra tiempo a corto plazo, pero 'cobra intereses' en forma de código difícil de mantener o actualizar mañana." },
+                    { q: "¿Qué distingue a un líder de un jefe en equipos de software?", options: ["El líder inspira, motiva y guía al equipo hacia objetivos comunes", "El líder solo da órdenes, el jefe motiva al equipo", "El líder solo se preocupa por los resultados financieros", "No existe diferencia entre líder y jefe"], correctIndex: 0, rationale: "El liderazgo se basa en la influencia, la empatía y el desarrollo del equipo, a diferencia de la jefatura que se basa únicamente en la autoridad jerárquica." },
+                    { q: "¿Qué es una marca personal en el ámbito tecnológico?", options: ["El logotipo de una empresa de software", "El nombre comercial de una aplicación móvil", "La imagen y reputación profesional que proyecta un individuo en su campo", "El registro de patentes de un software"], correctIndex: 2, rationale: "Es cómo te percibe la industria (tus habilidades, tus valores, tus aportes en GitHub o comunidades), lo cual es crucial para el crecimiento profesional." },
+                    { q: "¿Cuál es una habilidad clave para el liderazgo efectivo en equipos de desarrollo?", options: ["Saber programar en todos los lenguajes disponibles", "Comunicación efectiva y capacidad para resolver conflictos", "Trabajar de forma aislada", "Controlar todos los detalles del código de los demás"], correctIndex: 1, rationale: "Las habilidades blandas son críticas; un líder técnico debe mediar entre negocio y desarrollo, fomentar la colaboración y eliminar impedimentos." },
+                    { q: "¿Cómo contribuye una marca sólida al éxito de un producto de software?", options: ["Reduce el número de líneas de código necesarias", "Garantiza que el software no tenga errores", "Elimina la necesidad de marketing digital", "Genera confianza, reconocimiento y lealtad en los usuarios"], correctIndex: 3, rationale: "Una buena reputación y presencia de marca facilitan la adopción del producto y retienen a los usuarios frente a la competencia." },
+                    { q: "¿Qué es el liderazgo situacional?", options: ["Adaptar el estilo de liderazgo según las necesidades del equipo o situación", "Un estilo de liderazgo fijo e invariable", "Solo aplicable a empresas de gran tamaño", "Liderazgo basado únicamente en la experiencia técnica"], correctIndex: 0, rationale: "Un buen líder diagnostica el nivel de madurez y autonomía de cada desarrollador y ajusta su nivel de dirección o apoyo (delegar, persuadir, dirigir) según sea necesario." },
+                    { q: "¿Qué diferencia a una aplicación inteligente de una tradicional?", options: ["Son más costosas de desarrollar", "Solo funcionan en dispositivos Apple", "Incorpora algoritmos de IA para aprender y adaptarse", "No necesitan conexión a internet"], correctIndex: 2, rationale: "Mientras una app tradicional sigue reglas de programación rígidas (if/else), la inteligente procesa datos para mejorar sus respuestas, predecir o automatizar." },
+                    { q: "¿Qué es el aprendizaje automático (Machine Learning)?", options: ["Una técnica para diseñar interfaces gráficas", "Métodos que permiten a los sistemas aprender a partir de datos sin ser programados explícitamente", "El proceso de escribir manuales de usuario", "Una metodología para gestionar proyectos"], correctIndex: 1, rationale: "En lugar de codificar reglas estáticas, se entrena un modelo dándole datos para que encuentre patrones matemáticos por sí mismo." },
+                    { q: "¿Cuál es un ejemplo de aplicación inteligente?", options: ["Un bloc de notas simple", "Una calculadora básica", "Un editor de texto sin conexión", "Un sistema de recomendación de películas como Netflix"], correctIndex: 3, rationale: "Netflix utiliza algoritmos de Machine Learning que analizan tu historial de visualización para predecir qué otras series te podrían gustar." },
+                    { q: "¿Qué es el aprendizaje supervisado?", options: ["El modelo aprende con datos etiquetados (entradas y salidas conocidas)", "Cuando el modelo aprende sin ningún dato", "El proceso de supervisar manualmente a los programadores", "Solo se aplica a robots físicos"], correctIndex: 0, rationale: "Se entrena al algoritmo proporcionándole la respuesta correcta junto con los datos (ej: mostrarle fotos de gatos y decirle explícitamente que son 'gatos')." },
+                    { q: "¿Para qué sirve una API de inteligencia artificial?", options: ["Diseñar el logotipo de la aplicación", "Administrar la base de datos del servidor", "Integrar capacidades de IA como reconocimiento de voz o texto sin desarrollarlas desde cero", "Gestionar las contraseñas de los usuarios"], correctIndex: 2, rationale: "Servicios como OpenAI o Google Cloud Vision permiten a los desarrolladores consumir modelos de IA ya entrenados enviando datos y recibiendo los resultados mediante API." },
+                    { q: "¿Cómo puede la IA ayudar en el desarrollo de software?", options: ["Reemplazando completamente a los desarrolladores", "Automatizando tareas repetitivas como generación de código, pruebas y detección de errores", "Eliminando la necesidad de documentar el código", "Diseñando la arquitectura de hardware"], correctIndex: 1, rationale: "Actúa como un copiloto, aumentando la productividad del programador al encargarse de las bases sintácticas o patrones repetitivos." },
+                    { q: "¿Qué es GitHub Copilot?", options: ["Un sistema operativo para desarrolladores", "Un gestor de bases de datos en la nube", "Un navegador web para programadores", "Una herramienta de IA que sugiere código automáticamente mientras se programa"], correctIndex: 3, rationale: "Es un asistente basado en IA que lee el contexto del editor de código del desarrollador y autocompleta líneas o bloques de funciones enteras." },
+                    { q: "¿Qué son las pruebas automáticas de software?", options: ["Scripts que verifican automáticamente el comportamiento del software", "Pruebas realizadas manualmente por el equipo de QA", "Actualizaciones automáticas del sistema operativo", "Pruebas de velocidad de internet"], correctIndex: 0, rationale: "Son programas escritos para testear otros programas, asegurando que los cambios recientes no rompan funcionalidades previas." },
+                    { q: "¿Qué beneficio aporta la IA en la detección de vulnerabilidades?", options: ["Hace que el código sea más lento", "Solo detecta errores de sintaxis", "Permite identificar posibles fallas de seguridad de forma más rápida y precisa", "Reemplaza la necesidad de revisión humana completamente"], correctIndex: 2, rationale: "Los modelos pueden analizar enormes bases de código buscando patrones que coincidan con vulnerabilidades de seguridad conocidas (como inyecciones SQL)." },
+                    { q: "¿Qué es DevOps y cómo se relaciona con la IA?", options: ["Un lenguaje de programación para sistemas operativos", "Cultura de colaboración entre desarrollo y operaciones, potenciada por IA para automatizar procesos", "Un tipo de base de datos no relacional", "Un estándar de seguridad informática"], correctIndex: 1, rationale: "DevOps unifica el desarrollo y las operaciones TI; la IA mejora esto (AIOps) prediciendo fallos de servidores y automatizando despliegues." },
+                    { q: "¿Qué es la ética empresarial?", options: ["El conjunto de leyes que regulan las empresas", "La política de precios de una empresa", "Las normas contables internacionales", "El conjunto de valores y principios que guían la conducta de una organización"], correctIndex: 3, rationale: "La ética va más allá de lo que es legal; define lo que es moralmente correcto en las decisiones de negocio y el trato a empleados y clientes." },
+                    { q: "¿Qué es la Responsabilidad Social Empresarial (RSE)?", options: ["El compromiso voluntario con el bienestar social, ambiental y económico más allá de las obligaciones legales", "La obligación de pagar impuestos puntualmente", "El reglamento interno de recursos humanos", "La estrategia de ventas a comunidades vulnerables"], correctIndex: 0, rationale: "Es la iniciativa de una empresa para evaluar y asumir la responsabilidad de sus efectos en el medio ambiente y el bienestar social." },
+                    { q: "¿Cuál es un ejemplo de práctica ética en una empresa de software?", options: ["Vender datos personales de usuarios sin su consentimiento", "Ocultar fallas del producto al cliente", "Garantizar la privacidad y seguridad de los datos de los clientes", "Copiar código de la competencia sin licencia"], correctIndex: 2, rationale: "El manejo ético de los datos (como cumplir con normativas tipo GDPR) es fundamental para respetar la privacidad del usuario en la era digital." },
+                    { q: "¿Qué dilema ético puede surgir con el uso de inteligencia artificial?", options: ["Que los algoritmos tarden demasiado en cargar", "El sesgo algorítmico que puede discriminar a ciertos grupos de personas", "Que los modelos consuman demasiada memoria RAM", "La dificultad de instalar librerías de machine learning"], correctIndex: 1, rationale: "Si un modelo de IA se entrena con datos históricos que contienen prejuicios humanos (raciales o de género), el sistema automatizará y amplificará esa discriminación." },
+                    { q: "¿Por qué es importante la transparencia en las empresas tecnológicas?", options: ["Para reducir los costos de desarrollo", "Para evitar pagar impuestos", "Para tener más seguidores en redes sociales", "Para generar confianza en los usuarios y la sociedad sobre el uso responsable de la tecnología"], correctIndex: 3, rationale: "Cuando los usuarios entienden qué datos se recopilan, cómo funcionan los algoritmos y qué medidas de seguridad existen, confían más en las plataformas." }
+                ]
+            },
+            3: {
+                title: "Módulo 3: Período 3 - Unidad Profesional",
+                questions: [
+                    {
+                        q: "¿Qué es la minería de datos?",
+                        options: [
+                            "El proceso de descubrir patrones y conocimiento útil a partir de grandes conjuntos de datos",
+                            "El proceso de extraer carbón usando tecnología moderna",
+                            "La administración de bases de datos relacionales",
+                            "El diseño de redes de computadoras"
+                        ],
+                        correctIndex: 0,
+                        rationale: "La minería de datos (Data Mining) utiliza técnicas estadísticas y de IA para encontrar anomalías, patrones y correlaciones en grandes volúmenes de datos para predecir resultados."
+                    },
+                    {
+                        q: "¿Cuál es un ejemplo de uso de minería de datos?",
+                        options: [
+                            "Redactar correos electrónicos",
+                            "Diseñar la interfaz de una aplicación",
+                            "Detectar transacciones fraudulentas en tarjetas de crédito",
+                            "Instalar actualizaciones del sistema operativo"
+                        ],
+                        correctIndex: 2,
+                        rationale: "Al analizar el historial de compras de millones de usuarios, los algoritmos pueden identificar patrones de gasto inusuales en tiempo real y bloquear fraudes."
+                    },
+                    {
+                        q: "¿Qué es el clustering en minería de datos?",
+                        options: [
+                            "Un método para cifrar información sensible",
+                            "El proceso de limpiar datos duplicados",
+                            "La visualización de datos en gráficos de barras",
+                            "Una técnica para agrupar datos similares sin etiquetas previas"
+                        ],
+                        correctIndex: 3,
+                        rationale: "El clustering (agrupamiento) es un método de aprendizaje no supervisado que divide un conjunto de datos en grupos (clusters) basándose en sus similitudes internas."
+                    },
+                    {
+                        q: "¿Por qué es importante la calidad de los datos en minería de datos?",
+                        options: [
+                            "Los datos de mala calidad no afectan el resultado final",
+                            "Datos incorrectos o incompletos llevan a resultados y decisiones equivocadas",
+                            "La minería de datos no depende de la calidad",
+                            "Solo importa la cantidad de datos, no la calidad"
+                        ],
+                        correctIndex: 1,
+                        rationale: "Existe el principio 'Basura entra, basura sale' (Garbage in, garbage out). Si los datos iniciales son defectuosos, los modelos analíticos producirán predicciones falsas."
+                    },
+                    {
+                        q: "¿Qué herramienta se usa para explorar y visualizar datos?",
+                        options: [
+                            "Tableau o Power BI",
+                            "Microsoft Word",
+                            "Adobe Photoshop",
+                            "AutoCAD"
+                        ],
+                        correctIndex: 0,
+                        rationale: "Tableau y Power BI son herramientas de inteligencia de negocios (BI) líderes en el mercado, diseñadas específicamente para crear dashboards y visualizaciones interactivas de datos."
+                    },
+                    {
+                        q: "¿Qué mide la media aritmética?",
+                        options: [
+                            "El valor más frecuente en un conjunto de datos",
+                            "El valor central que divide los datos en dos mitades",
+                            "El promedio de un conjunto de datos",
+                            "La diferencia entre el valor máximo y mínimo"
+                        ],
+                        correctIndex: 2,
+                        rationale: "La media aritmética se calcula sumando todos los valores de un conjunto de datos y dividiendo el resultado por el número total de observaciones."
+                    },
+                    {
+                        q: "¿Qué es la desviación estándar?",
+                        options: [
+                            "El valor más alto de un conjunto de datos",
+                            "Una medida que indica cuánto se dispersan los datos respecto a la media",
+                            "El promedio de los datos al cuadrado",
+                            "La suma de todos los valores del conjunto"
+                        ],
+                        correctIndex: 1,
+                        rationale: "Una desviación estándar baja indica que los datos están muy agrupados cerca del promedio, mientras que una alta indica que están muy extendidos sobre un rango de valores más amplio."
+                    },
+                    {
+                        q: "¿Cuál es la diferencia entre muestra y población en estadística?",
+                        options: [
+                            "La población incluye a todos los individuos; la muestra es un subconjunto representativo",
+                            "Son exactamente lo mismo",
+                            "La muestra siempre es más grande que la población",
+                            "La población solo aplica en ciencias sociales"
+                        ],
+                        correctIndex: 0,
+                        rationale: "Como a menudo es imposible estudiar a toda la población, se toma una muestra aleatoria para hacer estimaciones y sacar conclusiones sobre el grupo general."
+                    },
+                    {
+                        q: "¿Qué gráfico muestra la distribución de frecuencias de datos continuos?",
+                        options: [
+                            "Gráfico de pastel (torta)",
+                            "Diagrama de dispersión",
+                            "Gráfico de barras apiladas",
+                            "Histograma"
+                        ],
+                        correctIndex: 3,
+                        rationale: "El histograma utiliza barras adyacentes para representar la frecuencia de valores dentro de intervalos (bins), siendo ideal para mostrar la forma de una distribución."
+                    },
+                    {
+                        q: "¿Qué es la correlación en estadística?",
+                        options: [
+                            "La causa directa entre dos variables",
+                            "El valor central de un conjunto de datos",
+                            "Una medida que indica el grado de relación lineal entre dos variables",
+                            "La suma de todas las frecuencias"
+                        ],
+                        correctIndex: 2,
+                        rationale: "La correlación mide cómo dos variables se mueven juntas. Es importante recordar que correlación no implica causalidad."
+                    },
+                    {
+                        q: "¿Qué es un 'prompt' en IA generativa?",
+                        options: [
+                            "Un tipo de error del sistema",
+                            "La instrucción o texto que se le da a un modelo de IA para obtener una respuesta",
+                            "Un componente de hardware",
+                            "Un lenguaje de programación para IA"
+                        ],
+                        correctIndex: 1,
+                        rationale: "El prompt es el punto de entrada de comunicación entre el usuario y la Inteligencia Artificial; dicta el contexto, formato y objetivo de lo que se desea generar."
+                    },
+                    {
+                        q: "¿Cuál es una buena práctica para escribir prompts efectivos?",
+                        options: [
+                            "Escribir instrucciones ambiguas y cortas",
+                            "Usar solo emojis como instrucción",
+                            "Nunca dar ejemplos al modelo",
+                            "Ser específico, claro y proporcionar contexto relevante"
+                        ],
+                        correctIndex: 3,
+                        rationale: "Para obtener buenos resultados, debes actuar como un director: asignando un rol a la IA, definiendo el tono, el público objetivo y los límites de la respuesta."
+                    },
+                    {
+                        q: "¿Qué es el 'prompt engineering'?",
+                        options: [
+                            "El proceso de construir servidores para modelos de IA",
+                            "Un lenguaje de programación específico para chatbots",
+                            "Diseñar y optimizar instrucciones para obtener mejores resultados de modelos de IA",
+                            "La instalación de software de IA"
+                        ],
+                        correctIndex: 2,
+                        rationale: "La ingeniería de prompts es la habilidad de comunicarse de manera precisa y estructurada con las IAs para extraer las respuestas más útiles y de mayor calidad."
+                    },
+                    {
+                        q: "¿Cuál es un prompt más efectivo para un modelo de IA?",
+                        options: [
+                            "Redacta un correo profesional de 5 líneas para solicitar una reunión con un cliente sobre un proyecto de software",
+                            "Hazme algo",
+                            "Escribe",
+                            "Quiero información"
+                        ],
+                        correctIndex: 0,
+                        rationale: "Esta opción detalla el formato (correo de 5 líneas), el tono (profesional) y el tema específico (solicitar reunión sobre proyecto de software)."
+                    },
+                    {
+                        q: "¿Por qué es útil dar ejemplos dentro de un prompt?",
+                        options: [
+                            "Para aumentar el tamaño del archivo de texto",
+                            "Para guiar al modelo con el formato y estilo de respuesta esperado",
+                            "Para ralentizar la respuesta del modelo",
+                            "Los ejemplos no tienen ningún efecto en el resultado"
+                        ],
+                        correctIndex: 1,
+                        rationale: "A esto se le llama 'Few-Shot prompting'. Dar ejemplos le enseña al modelo exactamente cómo quieres que estructure la respuesta sin tener que explicar las reglas teóricamente."
+                    },
+                    {
+                        q: "¿Qué es una base de datos relacional?",
+                        options: [
+                            "Una base de datos que solo almacena imágenes",
+                            "Un archivo de texto plano sin estructura",
+                            "Una base de datos que solo funciona en la nube",
+                            "Un sistema que organiza datos en tablas con relaciones entre ellas"
+                        ],
+                        correctIndex: 3,
+                        rationale: "Las bases de datos relacionales organizan la información en filas y columnas (tablas) que se vinculan entre sí mediante claves compartidas."
+                    },
+                    {
+                        q: "¿Qué es una clave primaria (Primary Key)?",
+                        options: [
+                            "Un campo que identifica de forma única cada registro en una tabla",
+                            "La contraseña para acceder a la base de datos",
+                            "El primer campo de cualquier tabla",
+                            "Una restricción que impide modificar registros"
+                        ],
+                        correctIndex: 0,
+                        rationale: "Garantiza que no existan dos filas idénticas en una tabla (como el número de cédula para las personas) y sirve como ancla para relacionar tablas."
+                    },
+                    {
+                        q: "¿Cuál es la diferencia entre una base de datos SQL y NoSQL?",
+                        options: [
+                            "No existe diferencia, son lo mismo",
+                            "SQL usa tablas relacionales estructuradas; NoSQL permite estructuras flexibles como documentos o grafos",
+                            "NoSQL solo es para aplicaciones móviles",
+                            "SQL solo funciona en Windows"
+                        ],
+                        correctIndex: 1,
+                        rationale: "Las SQL son rígidas y requieren un esquema definido previo, mientras que las NoSQL son flexibles y escalan muy bien horizontalmente con datos no estructurados."
+                    },
+                    {
+                        q: "¿Qué es la normalización de una base de datos?",
+                        options: [
+                            "El proceso de cifrar los datos almacenados",
+                            "Hacer copias de seguridad periódicas",
+                            "El proceso de organizar datos para reducir redundancias y mejorar la integridad",
+                            "Aumentar la velocidad del servidor de base de datos"
+                        ],
+                        correctIndex: 2,
+                        rationale: "Consiste en aplicar reglas para dividir tablas grandes en tablas más pequeñas y conectarlas, asegurando que un dato específico solo se guarde en un solo lugar."
+                    },
+                    {
+                        q: "¿Qué comando SQL se usa para consultar datos de una tabla?",
+                        options: [
+                            "INSERT",
+                            "DELETE",
+                            "UPDATE",
+                            "SELECT"
+                        ],
+                        correctIndex: 3,
+                        rationale: "El comando SELECT es la base de las consultas (queries) en SQL, permitiendo extraer columnas específicas de una base de datos que cumplan ciertas condiciones."
+                    },
+                    {
+                        q: "¿Cuál es la función principal de HTML en el desarrollo web?",
+                        options: [
+                            "Estructurar el contenido de una página web",
+                            "Dar estilo visual a la página (colores, fuentes)",
+                            "Agregar interactividad y dinamismo",
+                            "Conectarse a la base de datos del servidor"
+                        ],
+                        correctIndex: 0,
+                        rationale: "HTML (HyperText Markup Language) proporciona el esqueleto básico de la web, definiendo dónde van los párrafos, las imágenes y los enlaces mediante etiquetas."
+                    },
+                    {
+                        q: "¿Para qué se usa CSS en el desarrollo web?",
+                        options: [
+                            "Para estructurar el contenido de la página",
+                            "Para manejar la lógica del servidor",
+                            "Para definir el estilo visual: colores, tipografías, tamaños y disposición",
+                            "Para conectarse a APIs externas"
+                        ],
+                        correctIndex: 2,
+                        rationale: "CSS (Cascading Style Sheets) separa el diseño (apariencia) del contenido (HTML), permitiendo crear sitios web visualmente atractivos."
+                    },
+                    {
+                        q: "¿Qué es una aplicación web responsiva?",
+                        options: [
+                            "Una aplicación que responde muy rápido a las consultas del servidor",
+                            "Una aplicación que adapta su diseño a diferentes tamaños de pantalla",
+                            "Una aplicación solo para teléfonos Android",
+                            "Una aplicación que no necesita internet"
+                        ],
+                        correctIndex: 1,
+                        rationale: "El diseño responsivo (Responsive Web Design) garantiza que el sitio se vea y funcione bien tanto en monitores de computadora como en tablets y smartphones."
+                    },
+                    {
+                        q: "¿Cuál es la diferencia entre una app nativa y una híbrida para móviles?",
+                        options: [
+                            "No hay diferencia entre ambas",
+                            "Las aplicaciones híbridas solo funcionan en iOS",
+                            "Las aplicaciones nativas son siempre de código abierto",
+                            "La nativa se desarrolla para una plataforma específica; la híbrida usa tecnologías web para múltiples plataformas"
+                        ],
+                        correctIndex: 3,
+                        rationale: "Las nativas (Swift para iOS, Kotlin para Android) ofrecen mejor rendimiento. Las híbridas (como React Native o Flutter) permiten usar un mismo código para ambas."
+                    },
+                    {
+                        q: "¿Qué es JavaScript en el desarrollo web?",
+                        options: [
+                            "Un lenguaje de programación que permite agregar interactividad y dinamismo a las páginas web",
+                            "Un lenguaje de programación del lado del servidor únicamente",
+                            "Un tipo de base de datos para aplicaciones web",
+                            "Un protocolo de comunicación entre servidores"
+                        ],
+                        correctIndex: 0,
+                        rationale: "Es el lenguaje que se ejecuta en el navegador del usuario y permite crear animaciones, actualizar contenidos en tiempo real y validar formularios."
+                    },
+                    {
+                        q: "¿Qué es un algoritmo de búsqueda?",
+                        options: [
+                            "Un algoritmo que cifra información confidencial",
+                            "Un método para diseñar interfaces gráficas",
+                            "Un procedimiento para encontrar un elemento específico dentro de una estructura de datos",
+                            "Un protocolo de comunicación en redes"
+                        ],
+                        correctIndex: 2,
+                        rationale: "Los algoritmos de búsqueda (como la búsqueda lineal o la búsqueda binaria) están diseñados para localizar un dato clave dentro de listas, árboles o bases de datos."
+                    },
+                    {
+                        q: "¿Qué caracteriza a un algoritmo genético?",
+                        options: [
+                            "Resuelve problemas usando reglas fijas predefinidas",
+                            "Imita el proceso de selección natural para encontrar soluciones óptimas",
+                            "Solo funciona con datos numéricos enteros",
+                            "Es un tipo de cifrado de datos"
+                        ],
+                        correctIndex: 1,
+                        rationale: "Se basan en la biología evolutiva: generan una población de soluciones aleatorias, seleccionan las mejores, las 'cruzan' y 'mutan' a lo largo de generaciones para encontrar el resultado ideal."
+                    },
+                    {
+                        q: "¿Qué es la complejidad temporal de un algoritmo?",
+                        options: [
+                            "El tiempo en horas que tarda en ejecutarse",
+                            "El número de líneas de código del algoritmo",
+                            "La cantidad de memoria que usa el algoritmo",
+                            "Una medida que indica cómo crece el tiempo de ejecución según el tamaño de la entrada"
+                        ],
+                        correctIndex: 3,
+                        rationale: "Expresada usualmente con la notación Big O (ej: O(n)), evalúa la eficiencia del algoritmo midiendo cómo aumenta el número de operaciones al procesar más datos."
+                    },
+                    {
+                        q: "¿Qué es la lógica difusa (Fuzzy Logic)?",
+                        options: [
+                            "Un sistema de razonamiento que maneja valores entre verdadero y falso para tratar la incertidumbre",
+                            "Un sistema de bases de datos para información imprecisa",
+                            "Un método de cifrado de comunicaciones",
+                            "Un tipo de red neuronal profunda"
+                        ],
+                        correctIndex: 0,
+                        rationale: "A diferencia de la lógica booleana clásica (1 o 0), la lógica difusa permite grados de verdad, imitando cómo los humanos toman decisiones basadas en conceptos relativos como 'tibio' o 'rápido'."
+                    },
+                    {
+                        q: "¿Cuál es el objetivo de los algoritmos de optimización?",
+                        options: [
+                            "Generar números aleatorios para simulaciones",
+                            "Ordenar datos de mayor a menor",
+                            "Encontrar la mejor solución posible dentro de un conjunto de alternativas",
+                            "Comprimir archivos de texto"
+                        ],
+                        correctIndex: 2,
+                        rationale: "Buscan minimizar o maximizar una función matemática dadas ciertas restricciones, usándose en logística, asignación de recursos y entrenamiento de redes neuronales."
+                    }
+                ]
+            },
+            4: {
+                title: "Módulo 4: Período 4 - Unidad Profesional",
+                questions: [
+                    {
+                        q: "¿Qué es la ciberseguridad?",
+                        options: [
+                            "El proceso de reparar hardware de computadoras",
+                            "El conjunto de prácticas y tecnologías para proteger sistemas, redes y datos de ataques digitales",
+                            "El diseño de interfaces de usuario seguras",
+                            "La administración de contraseñas en empresas"
+                        ],
+                        correctIndex: 1,
+                        rationale: "La ciberseguridad abarca todas las estrategias, procesos y herramientas diseñadas para defender dispositivos, redes y datos contra accesos no autorizados o daños maliciosos."
+                    },
+                    {
+                        q: "¿Qué es el phishing?",
+                        options: [
+                            "Un protocolo para transferencia de archivos",
+                            "Un tipo de cifrado de datos",
+                            "Un sistema de copias de seguridad",
+                            "Una técnica de engaño para obtener información confidencial haciéndose pasar por entidades legítimas"
+                        ],
+                        correctIndex: 3,
+                        rationale: "Es un ataque de ingeniería social muy común donde el ciberdelincuente falsifica la identidad de una empresa o persona de confianza (ej. un correo de un 'banco') para robar credenciales."
+                    },
+                    {
+                        q: "¿Qué es un firewall?",
+                        options: [
+                            "Un sistema de seguridad que monitorea y controla el tráfico de red según reglas definidas",
+                            "Un programa para editar imágenes",
+                            "Un tipo de virus informático",
+                            "Un servidor de almacenamiento en la nube"
+                        ],
+                        correctIndex: 0,
+                        rationale: "Funciona como una barrera o filtro de seguridad entre una red interna segura e internet, bloqueando tráfico malicioso basado en reglas de seguridad preestablecidas."
+                    },
+                    {
+                        q: "¿Para qué sirve el cifrado de datos?",
+                        options: [
+                            "Para comprimir archivos y ahorrar espacio en disco",
+                            "Para acelerar la velocidad de transferencia de datos",
+                            "Para proteger la información transformándola en un formato ilegible para personas no autorizadas",
+                            "Para hacer copias de seguridad automáticas"
+                        ],
+                        correctIndex: 2,
+                        rationale: "Utiliza algoritmos matemáticos complejos para codificar los datos, asegurando que solo quienes tengan la clave criptográfica correcta puedan descifrarlos y leerlos."
+                    },
+                    {
+                        q: "¿Qué es la autenticación de dos factores (2FA)?",
+                        options: [
+                            "Usar dos contraseñas diferentes para el mismo sistema",
+                            "Un mecanismo de seguridad que requiere dos formas de verificación para acceder a una cuenta",
+                            "Un protocolo de red para doble velocidad",
+                            "Un sistema de backup doble para datos"
+                        ],
+                        correctIndex: 1,
+                        rationale: "Para mayor seguridad, combina algo que sabes (tu contraseña) con algo que tienes (un código temporal enviado a tu celular o generado en una app de autenticación)."
+                    },
+                    {
+                        q: "¿Qué es una red LAN?",
+                        options: [
+                            "Una red que conecta computadoras a nivel mundial",
+                            "Un tipo de protocolo de internet",
+                            "Una red exclusiva para dispositivos móviles",
+                            "Una red de área local que conecta dispositivos dentro de un espacio geográfico reducido"
+                        ],
+                        correctIndex: 3,
+                        rationale: "LAN (Local Area Network) se utiliza típicamente en hogares, escuelas o edificios de oficinas para compartir recursos e internet a nivel local."
+                    },
+                    {
+                        q: "¿Qué es el protocolo TCP/IP?",
+                        options: [
+                            "Un conjunto de reglas que define cómo se transmiten los datos a través de internet",
+                            "Un tipo de sistema operativo para servidores",
+                            "Un antivirus para redes empresariales",
+                            "Un lenguaje de programación para redes"
+                        ],
+                        correctIndex: 0,
+                        rationale: "Es el modelo base de comunicación en internet. Se encarga de empaquetar, direccionar, transmitir, enrutar y recibir datos de un punto a otro."
+                    },
+                    {
+                        q: "¿Qué función cumple un router en una red?",
+                        options: [
+                            "Almacenar los archivos de la red",
+                            "Proporcionar energía a los dispositivos de red",
+                            "Dirigir el tráfico de datos entre diferentes redes",
+                            "Cifrar las comunicaciones de la red"
+                        ],
+                        correctIndex: 2,
+                        rationale: "Un enrutador (router) funciona como un director de tráfico; decide la mejor ruta para que los paquetes de datos viajen eficientemente de una red a otra (ej. de tu casa a internet)."
+                    },
+                    {
+                        q: "¿Qué es una dirección IP?",
+                        options: [
+                            "El nombre de un dominio web como www.ejemplo.com",
+                            "Un identificador numérico único asignado a cada dispositivo en una red",
+                            "La contraseña de acceso a una red Wi-Fi",
+                            "El serial number del hardware de red"
+                        ],
+                        correctIndex: 1,
+                        rationale: "Funciona como la dirección postal de un dispositivo dentro de una red de internet o local, permitiendo que la información sepa exactamente adónde debe llegar."
+                    },
+                    {
+                        q: "¿Qué diferencia hay entre una red cableada y una inalámbrica?",
+                        options: [
+                            "La cableada es siempre más segura e igual de rápida",
+                            "No hay diferencia funcional entre ambas",
+                            "La inalámbrica solo funciona dentro de edificios",
+                            "La cableada usa cables físicos para transmitir datos; la inalámbrica usa ondas de radio"
+                        ],
+                        correctIndex: 3,
+                        rationale: "Las redes cableadas (como Ethernet) transmiten datos a través de cables de cobre o fibra óptica, mientras que las inalámbricas (como Wi-Fi) lo hacen por radiofrecuencia en el aire."
+                    },
+                    {
+                        q: "¿Qué es el diseño de un proyecto tecnológico?",
+                        options: [
+                            "La planificación detallada de la estructura, alcance, recursos y metodología",
+                            "El proceso de decorar la oficina donde se desarrollará el proyecto",
+                            "La programación del código fuente del producto final",
+                            "La presentación visual del logotipo del proyecto"
+                        ],
+                        correctIndex: 0,
+                        rationale: "Es la fase crucial de Project Design donde se define el 'cómo' se va a construir la solución antes de empezar a gastar recursos en programar."
+                    },
+                    {
+                        q: "¿Qué es el alcance de un proyecto?",
+                        options: [
+                            "El presupuesto total aprobado para el proyecto",
+                            "El número de personas en el equipo de trabajo",
+                            "La definición clara de qué incluye y qué no incluye el proyecto",
+                            "El tiempo total estimado para completar el proyecto"
+                        ],
+                        correctIndex: 2,
+                        rationale: "Delimitar el alcance es vital para evitar el 'scope creep' (que el proyecto crezca descontroladamente añadiendo funciones que no estaban planificadas ni presupuestadas)."
+                    },
+                    {
+                        q: "¿Qué herramienta visual representa las fases de un proyecto en el tiempo?",
+                        options: [
+                            "Diagrama de clases UML",
+                            "Diagrama entidad-relación",
+                            "Diagrama de flujo de datos",
+                            "Diagrama de Gantt"
+                        ],
+                        correctIndex: 3,
+                        rationale: "El Diagrama de Gantt muestra las tareas en el eje vertical y el tiempo en el horizontal, indicando dependencias, fechas de inicio y fin, y progreso."
+                    },
+                    {
+                        q: "¿Qué es un stakeholder en un proyecto?",
+                        options: [
+                            "El servidor principal del proyecto",
+                            "Cualquier persona o grupo que tiene interés o es afectado por el proyecto",
+                            "El presupuesto reservado para emergencias",
+                            "El documento de especificaciones técnicas"
+                        ],
+                        correctIndex: 1,
+                        rationale: "Los stakeholders (partes interesadas) incluyen a los clientes, usuarios finales, desarrolladores, directivos, inversores y proveedores vinculados al proyecto."
+                    },
+                    {
+                        q: "¿Qué es el MVP (Minimum Viable Product)?",
+                        options: [
+                            "La versión más básica del producto que permite validar la idea con usuarios reales",
+                            "El presupuesto mínimo para iniciar el proyecto",
+                            "El equipo mínimo necesario para un proyecto",
+                            "El módulo de seguridad del sistema"
+                        ],
+                        correctIndex: 0,
+                        rationale: "El Producto Mínimo Viable sirve para lanzar rápido al mercado con funciones esenciales, obtener feedback temprano y evitar gastar tiempo en algo que los usuarios no necesitan."
+                    },
+                    {
+                        q: "¿Qué es la innovación en el contexto empresarial y tecnológico?",
+                        options: [
+                            "Copiar modelos de negocio exitosos de otros países",
+                            "Reducir costos a cualquier precio",
+                            "La creación o mejora de productos, procesos o servicios que generan valor nuevo",
+                            "Mantener los mismos procesos sin cambios"
+                        ],
+                        correctIndex: 2,
+                        rationale: "La innovación no es solo inventar algo nuevo por inventarlo, sino aplicarlo con éxito en el mercado para resolver un problema de forma novedosa o generar rentabilidad."
+                    },
+                    {
+                        q: "¿Qué es un modelo de negocio Canvas?",
+                        options: [
+                            "Un tipo de contrato empresarial",
+                            "Una herramienta visual que describe los elementos clave de un modelo de negocio",
+                            "Un software para diseñar prototipos",
+                            "Una metodología de gestión de proyectos"
+                        ],
+                        correctIndex: 1,
+                        rationale: "El Business Model Canvas permite estructurar en un solo lienzo de 9 bloques aspectos como la propuesta de valor, segmento de clientes, canales, ingresos y costos."
+                    },
+                    {
+                        q: "¿Qué es el design thinking?",
+                        options: [
+                            "Un proceso creativo centrado en el usuario para resolver problemas de forma innovadora",
+                            "Un lenguaje de programación para diseño gráfico",
+                            "Un estilo arquitectónico de software",
+                            "Un método estadístico para análisis de mercado"
+                        ],
+                        correctIndex: 0,
+                        rationale: "Es una metodología ágil que consta de fases como empatizar, definir, idear, prototipar y evaluar, poniendo siempre las necesidades del usuario final en el centro del diseño."
+                    },
+                    {
+                        q: "¿Cuál define a un emprendedor exitoso?",
+                        options: [
+                            "Tener miedo al fracaso y no asumir riesgos",
+                            "Depender completamente del financiamiento externo",
+                            "Evitar la colaboración con otros emprendedores",
+                            "Visión, resiliencia, capacidad de adaptación y orientación al cliente"
+                        ],
+                        correctIndex: 3,
+                        rationale: "El emprendimiento requiere una combinación de mentalidad estratégica, tolerancia al riesgo, perseverancia ante los fracasos y saber pivotar cuando las circunstancias cambian."
+                    },
+                    {
+                        q: "¿Qué es una startup tecnológica?",
+                        options: [
+                            "Una empresa grande con más de 500 empleados",
+                            "Un departamento de TI dentro de una empresa tradicional",
+                            "Una empresa emergente de base tecnológica con alto potencial de crecimiento y escalabilidad",
+                            "Un negocio familiar de venta de equipos de cómputo"
+                        ],
+                        correctIndex: 2,
+                        rationale: "A diferencia de una pyme tradicional que busca crecimiento lineal, una startup busca crecer de manera exponencial utilizando la tecnología e innovación como motor principal."
+                    },
+                    {
+                        q: "¿Qué es la metodología de investigación?",
+                        options: [
+                            "El resumen de un artículo científico",
+                            "El conjunto de métodos y procedimientos para llevar a cabo una investigación",
+                            "La lista de referencias bibliográficas",
+                            "El título de un proyecto de investigación"
+                        ],
+                        correctIndex: 1,
+                        rationale: "Es el marco sistemático y riguroso que define y guía cómo se recolectarán, analizarán e interpretarán los datos en un estudio académico o científico."
+                    },
+                    {
+                        q: "¿Cuál es la diferencia entre investigación cuantitativa y cualitativa?",
+                        options: [
+                            "Son exactamente iguales en métodos y resultados",
+                            "La cuantitativa solo aplica en ciencias naturales",
+                            "La cualitativa solo usa encuestas con opciones múltiples",
+                            "La cuantitativa trabaja con datos numéricos; la cualitativa con datos descriptivos y subjetivos"
+                        ],
+                        correctIndex: 3,
+                        rationale: "La cuantitativa busca medir, cuantificar y probar estadísticas; la cualitativa busca comprender opiniones, motivaciones subyacentes y comportamientos humanos."
+                    },
+                    {
+                        q: "¿Qué es una hipótesis en una investigación?",
+                        options: [
+                            "La conclusión final de la investigación",
+                            "Los objetivos específicos del proyecto",
+                            "Una suposición tentativa que se plantea para ser comprobada durante la investigación",
+                            "El marco teórico del trabajo"
+                        ],
+                        correctIndex: 2,
+                        rationale: "Es una afirmación o predicción educada sobre la relación entre variables, que sirve como punto de partida para experimentar y validar (o refutar) con datos."
+                    },
+                    {
+                        q: "¿Qué es el estado del arte en un proyecto de investigación?",
+                        options: [
+                            "La revisión de investigaciones y trabajos previos relacionados con el tema de estudio",
+                            "La descripción de los equipos usados en el laboratorio",
+                            "La presentación visual del informe final",
+                            "El presupuesto del proyecto de investigación"
+                        ],
+                        correctIndex: 0,
+                        rationale: "Es investigar 'qué se sabe hasta hoy' sobre tu tema. Sirve para conocer los últimos descubrimientos, justificar tu estudio y evitar repetir investigaciones previas."
+                    },
+                    {
+                        q: "¿Qué es el método científico?",
+                        options: [
+                            "Una técnica para memorizar conceptos",
+                            "Un proceso sistemático de observación, formulación de hipótesis, experimentación y análisis de resultados",
+                            "El software usado para analizar datos estadísticos",
+                            "Una norma para redactar referencias bibliográficas"
+                        ],
+                        correctIndex: 1,
+                        rationale: "Es el pilar de la ciencia, proporcionando un enfoque estandarizado, objetivo y reproducible para adquirir nuevos conocimientos o corregir y unificar conocimientos previos."
+                    }
+                ]
+            }
+        };
+        // ==========================================
+
+        // --- ESTADO DE LA APP ---
+        let currentModuleId = 1;
+        let currentPart = 1;
+        let currentQuestions = [];
+        let currentIndex = 0;
+        let userAnswers = [];
+        let currentMistakes = [];
+        let globalQuestionOffset = 0;
+
+        const letters = ['A.', 'B.', 'C.', 'D.'];
+
+        const viewModules = document.getElementById('view-modules');
+        const viewSubmodules = document.getElementById('view-submodules');
+        const viewQuiz = document.getElementById('view-quiz');
+        const viewResults = document.getElementById('view-results');
+        const viewHistory = document.getElementById('view-history');
+
+        // --- NAVEGACIÓN ---
+        function goHome() {
+            viewQuiz.classList.add('hidden');
+            viewResults.classList.add('hidden');
+            viewHistory.classList.add('hidden');
+            viewSubmodules.classList.add('hidden');
+            viewModules.classList.remove('hidden');
+        }
+
+        function goBackToSubmodules() {
+            viewQuiz.classList.add('hidden');
+            viewResults.classList.add('hidden');
+            viewSubmodules.classList.remove('hidden');
+        }
+
+        function showParts(moduleId) {
+            currentModuleId = moduleId;
+            const totalQs = quizData[moduleId].questions.length;
+
+            if (totalQs === 0) {
+                alert("Primero debes pegar el código con las preguntas de este módulo.");
+                return;
+            }
+
+            viewModules.classList.add('hidden');
+            viewResults.classList.add('hidden');
+            viewHistory.classList.add('hidden');
+            viewSubmodules.classList.remove('hidden');
+
+            document.getElementById('submodules-title').innerText = quizData[moduleId].title;
+
+            const mid = Math.ceil(totalQs / 2);
+
+            document.getElementById('submodules-grid').innerHTML = `
+                <button class="module-btn" onclick="startModule(${moduleId}, 1, ${mid})">
+                    <h3>Parte 1</h3>
+                    <p>Preguntas 1 a ${mid}</p>
+                </button>
+                <button class="module-btn" onclick="startModule(${moduleId}, 2, ${mid})">
+                    <h3>Parte 2</h3>
+                    <p>Preguntas ${mid + 1} a ${totalQs}</p>
+                </button>
+            `;
+        }
+
+        // --- LÓGICA DEL QUIZ ---
+        function startModule(moduleId, part, mid) {
+            currentModuleId = moduleId;
+            currentPart = part;
+            const allQs = quizData[moduleId].questions;
+
+            if (part === 1) {
+                currentQuestions = allQs.slice(0, mid);
+                globalQuestionOffset = 0;
+            } else {
+                currentQuestions = allQs.slice(mid);
+                globalQuestionOffset = mid;
+            }
+
+            currentIndex = 0;
+            userAnswers = new Array(currentQuestions.length).fill(null);
+            currentMistakes = [];
+
+            document.getElementById('module-title-display').innerText = `${quizData[moduleId].title} (Parte ${part})`;
+            viewSubmodules.classList.add('hidden');
+            viewQuiz.classList.remove('hidden');
+
+            renderQuestion();
+        }
+
+        function renderProgressBar() {
+            const bar = document.getElementById('progress-bar');
+            bar.innerHTML = '';
+            for (let i = 0; i < currentQuestions.length; i++) {
+                const seg = document.createElement('div');
+                seg.className = 'segment';
+                if (i <= currentIndex) seg.classList.add('active');
+                bar.appendChild(seg);
+            }
+            document.getElementById('progress-text').innerText = `${currentIndex + 1}/${currentQuestions.length}`;
+        }
+
+        function renderQuestion() {
+            renderProgressBar();
+            const q = currentQuestions[currentIndex];
+
+            document.getElementById('q-number').innerText = `${globalQuestionOffset + currentIndex + 1}.`;
+            document.getElementById('q-text').innerText = q.q;
+
+            document.getElementById('btn-prev').disabled = (currentIndex === 0);
+            document.getElementById('btn-next').style.display = 'none';
+            document.getElementById('rationale-container').style.display = 'none';
+
+            const optsContainer = document.getElementById('options-container');
+            optsContainer.innerHTML = '';
+            const answeredIndex = userAnswers[currentIndex];
+
+            q.options.forEach((optText, i) => {
+                const optDiv = document.createElement('div');
+                optDiv.className = 'option';
+                optDiv.innerHTML = `<div class="option-letter">${letters[i]}</div><div class="option-text">${optText}</div>`;
+
+                if (answeredIndex === null) {
+                    optDiv.onclick = () => handleSelection(i, optDiv);
+                } else {
+                    optDiv.classList.add('disabled');
+                    if (i === q.correctIndex) optDiv.classList.add('correct-answer');
+                    else if (i === answeredIndex) optDiv.classList.add('wrong-answer');
+                }
+                optsContainer.appendChild(optDiv);
+            });
+
+            if (answeredIndex !== null) showRationale(q);
+        }
+
+        function handleSelection(selectedIndex, clickedDiv) {
+            const q = currentQuestions[currentIndex];
+            userAnswers[currentIndex] = selectedIndex;
+
+            const allOptions = document.querySelectorAll('.option');
+            allOptions.forEach(opt => { opt.classList.add('disabled'); opt.onclick = null; });
+
+            if (selectedIndex === q.correctIndex) {
+                clickedDiv.classList.add('correct-answer');
+            } else {
+                clickedDiv.classList.add('wrong-answer');
+                allOptions[q.correctIndex].classList.add('correct-answer');
+
+                currentMistakes.push({
+                    pregunta: `${globalQuestionOffset + currentIndex + 1}. ${q.q}`,
+                    tuRespuesta: q.options[selectedIndex],
+                    correcta: q.options[q.correctIndex]
+                });
+            }
+            showRationale(q);
+        }
+
+        function showRationale(q) {
+            document.getElementById('rationale-text').innerText = q.rationale;
+            document.getElementById('rationale-container').style.display = 'block';
+            const btnNext = document.getElementById('btn-next');
+            btnNext.innerText = (currentIndex === currentQuestions.length - 1) ? "Finalizar" : "Siguiente";
+            btnNext.style.display = 'block';
+        }
+
+        function prevQuestion() { if (currentIndex > 0) { currentIndex--; renderQuestion(); } }
+        function nextQuestion() { if (currentIndex < currentQuestions.length - 1) { currentIndex++; renderQuestion(); } else { finishQuiz(); } }
+
+        // --- RESULTADOS E HISTORIAL ---
+        function finishQuiz() {
+            viewQuiz.classList.add('hidden');
+            viewResults.classList.remove('hidden');
+
+            let correctCount = userAnswers.filter((ans, i) => ans === currentQuestions[i].correctIndex).length;
+            let total = currentQuestions.length;
+            let percentage = (correctCount / total) * 100;
+
+            document.getElementById('final-correct').innerText = correctCount;
+            document.getElementById('final-total').innerText = total;
+
+            const emojiEl = document.getElementById('result-emoji');
+            const msgEl = document.getElementById('result-message');
+            const scoreText = document.getElementById('result-score-text');
+            emojiEl.className = 'results-emoji';
+
+            if (percentage >= 70) {
+                emojiEl.innerText = '🥳'; emojiEl.classList.add('anim-happy');
+                msgEl.innerText = '¡Excelente trabajo!'; scoreText.style.color = 'var(--color-correct)';
+            } else {
+                emojiEl.innerText = '😢'; emojiEl.classList.add('anim-sad');
+                msgEl.innerText = 'Necesitas repasar más'; scoreText.style.color = 'var(--color-incorrect)';
+            }
+            saveHistory(`${quizData[currentModuleId].title} (Parte ${currentPart})`, correctCount, total, currentMistakes);
+        }
+
+        function saveHistory(moduleName, score, total, mistakes) {
+            let history = JSON.parse(localStorage.getItem('umaQuizHistory')) || [];
+            let date = new Date().toLocaleDateString('es-ES', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' });
+            history.unshift({ moduleName, score, total, date, mistakes });
+            localStorage.setItem('umaQuizHistory', JSON.stringify(history));
+        }
+
+        function showHistory() {
+            viewModules.classList.add('hidden'); viewResults.classList.add('hidden'); viewSubmodules.classList.add('hidden');
+            viewHistory.classList.remove('hidden');
+
+            const container = document.getElementById('history-container');
+            let history = JSON.parse(localStorage.getItem('umaQuizHistory')) || [];
+
+            if (history.length === 0) {
+                container.innerHTML = '<p style="text-align:center; color:gray;">Aún no hay intentos registrados.</p>';
+                return;
+            }
+            container.innerHTML = history.map(h => `
+                <div class="history-item">
+                    <div class="history-header"><span>${h.moduleName}</span><span>Nota: ${h.score}/${h.total}</span></div>
+                    <div style="font-size:0.8rem; color:gray; margin-bottom:10px;">Fecha: ${h.date}</div>
+                    ${h.mistakes.length === 0 ? '<div style="color:green; font-weight:bold;">¡Perfecto! Sin errores.</div>' :
+                    `<strong>Errores a repasar (${h.mistakes.length}):</strong>` +
+                    h.mistakes.map(m => `<div class="mistake-log"><div><strong>${m.pregunta}</strong></div><div><span>❌ Marcaste:</span> ${m.tuRespuesta}</div><div><span class="corr">✅ Correcta:</span> ${m.correcta}</div></div>`).join('')
+                }
+                </div>
+            `).join('');
+        }
+
+        function clearHistory() {
+            if (confirm("¿Seguro que quieres borrar todo el historial?")) {
+                localStorage.removeItem('umaQuizHistory');
+                showHistory();
+            }
+        }
+    </script>
+</body>
+
+</html>
